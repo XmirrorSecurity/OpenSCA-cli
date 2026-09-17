@@ -5,6 +5,8 @@ import (
 	"io"
 	"strings"
 
+	"github.com/BurntSushi/toml"
+
 	"github.com/xmirrorsecurity/opensca-cli/v3/opensca/logs"
 	"github.com/xmirrorsecurity/opensca-cli/v3/opensca/model"
 )
@@ -12,8 +14,8 @@ import (
 func ParsePipfile(file *model.File) *model.DepGraph {
 
 	pip := struct {
-		DevPackages map[string]string `toml:"dev-packages"`
-		Packages    map[string]string `toml:"packages"`
+		DevPackages map[string]any `toml:"dev-packages"`
+		Packages    map[string]any `toml:"packages"`
 	}{}
 
 	root := &model.DepGraph{Path: file.Relpath()}
@@ -21,16 +23,16 @@ func ParsePipfile(file *model.File) *model.DepGraph {
 	_dep := model.NewDepGraphMap(nil, func(s ...string) *model.DepGraph { return &model.DepGraph{Name: s[0], Version: s[1]} }).LoadOrStore
 
 	file.OpenReader(func(reader io.Reader) {
-		if err := json.NewDecoder(reader).Decode(&pip); err != nil {
+		if _, err := toml.NewDecoder(reader).Decode(&pip); err != nil {
 			logs.Warnf("unmarshal file %s err: %s", file.Relpath(), err)
 		}
 	})
 
-	for name, version := range pip.Packages {
-		root.AppendChild(_dep(name, version))
+	for name, value := range pip.Packages {
+		root.AppendChild(_dep(name, pipfileVersion(value)))
 	}
-	for name, version := range pip.DevPackages {
-		dep := _dep(name, version)
+	for name, value := range pip.DevPackages {
+		dep := _dep(name, pipfileVersion(value))
 		if dep == nil {
 			continue
 		}
@@ -39,6 +41,24 @@ func ParsePipfile(file *model.File) *model.DepGraph {
 	}
 
 	return root
+}
+
+// pipfileVersion reads the version out of one [packages] entry. A Pipfile entry
+// is either a bare specifier, requests = "==2.25.1", or an inline table that
+// carries extras, markers or a VCS source alongside it,
+// django = {version = "==3.2.4", extras = ["bcrypt"]}. A table with no version,
+// such as a git or path dependency, has none to report.
+func pipfileVersion(value any) string {
+	var version string
+
+	switch v := value.(type) {
+	case string:
+		version = v
+	case map[string]any:
+		version, _ = v["version"].(string)
+	}
+
+	return strings.TrimPrefix(version, "==")
 }
 
 func ParsePipfileLock(file *model.File) *model.DepGraph {
