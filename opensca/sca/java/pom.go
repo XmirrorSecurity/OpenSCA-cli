@@ -203,7 +203,7 @@ func ReadPom(reader io.Reader) *Pom {
 						d.Version = strings.TrimLeft(l, "[")
 					}
 					if strings.HasSuffix(r, "]") {
-						d.Version = strings.TrimRight(l, "]")
+						d.Version = strings.TrimRight(r, "]")
 					}
 				}
 			}
