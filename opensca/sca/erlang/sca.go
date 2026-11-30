@@ -27,7 +27,7 @@ func (sca Sca) Sca(ctx context.Context, parent *model.File, files []*model.File,
 }
 
 func ParseRebarLock(file *model.File) *model.DepGraph {
-	reg := regexp.MustCompile(`<<"([\w\d]+)">>\S*?pkg,<<"[\w\d]+">>,<<"([.\d]+)">>`)
+	reg := regexp.MustCompile(`<<"([\w\d]+)">>\S*?pkg,<<"[\w\d]+">>,<<"([0-9A-Za-z.+-]+)">>`)
 	root := &model.DepGraph{Path: file.Relpath()}
 	file.ReadLine(func(line string) {
 		match := reg.FindStringSubmatch(line)
