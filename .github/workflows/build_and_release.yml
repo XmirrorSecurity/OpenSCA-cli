@@ -66,6 +66,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           release_tag: ${{ inputs.tag || github.ref_name }}
+          goversion: go.mod
           goos: ${{ matrix.goos }}
           goarch: ${{ matrix.goarch }}
           project_path: "./"
