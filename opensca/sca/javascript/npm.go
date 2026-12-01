@@ -290,7 +290,12 @@ func ParsePackageJsonWithLockV3(pkgjson *PackageJson, pkglock *PackageLock) *mod
 		if subjs == nil {
 			return nil
 		}
-		dep := _dep(name, subjs.Version, subjs.File.Relpath())
+		// npm: 别名的目录名是别名，真实包名写在 lockfile 的 name 上
+		pkgName := name
+		if subjs.Name != "" {
+			pkgName = subjs.Name
+		}
+		dep := _dep(pkgName, subjs.Version, subjs.File.Relpath())
 		// dep.AppendLicense(subjs.License)
 		if dep.Expand == nil {
 			dep.Develop = subjs.Develop
