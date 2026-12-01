@@ -62,7 +62,7 @@
 | `Golang`     | `gomod`    | `go.mod` `go.sum` `Gopkg.toml` `Gopkg.lock`                              |
 | `Rust`       | `cargo`    | `Cargo.lock`                                                             |
 | `Erlang`     | `Rebar`    | `rebar.lock`                                                             |
-| `Python`     | `Pip`      | `Pipfile` `Pipfile.lock` `setup.py` `requirements.txt` `requirements.in` |
+| `Python`     | `Pip`/`uv` | `Pipfile` `Pipfile.lock` `setup.py` `requirements.txt` `requirements.in` `uv.lock` `pyproject.toml` |
 
 ## 下载安装
 
