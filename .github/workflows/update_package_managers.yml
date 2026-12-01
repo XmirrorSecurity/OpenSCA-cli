@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag-name:
-        description: 'The version to upgrade'
+        description: 'Git tag to publish, for example v3.0.12'
         required: true
 
 jobs:
@@ -17,6 +17,8 @@ jobs:
       - uses: mislav/bump-homebrew-formula-action@v4
         with:
           formula-name: opensca-cli
+          # Empty on tag pushes, so the action keeps using the pushed ref.
+          tag-name: ${{ inputs.tag-name }}
         env:
           COMMITTER_TOKEN: ${{ secrets.COMMITTER_TOKEN }}
 #  winget:

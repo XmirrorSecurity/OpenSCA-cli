@@ -7,12 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to build"
+        description: "Git tag to build, for example v3.0.12"
         required: true
-      log_level:
-        description: "Log level"
-        required: false
-        default: "info"
 
 jobs:
   image-matrix:
@@ -122,6 +118,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
       - name: Set up Docker Buildx
@@ -138,9 +136,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Make Image Tags
+        env:
+          RELEASE_VERSION: ${{ inputs.tag || github.ref_name }}
         run: |
           {
-            echo "VERSION=$(echo "${GITHUB_REF}" | rev | cut -d'/' -f 1 | rev)"
+            echo "VERSION=${RELEASE_VERSION}"
             echo "docker_hub_tag=${{ secrets.DOCKERHUB_USERNAME }}/opensca-cli"
             echo "github_package_tag=ghcr.io/${{ github.repository_owner }}/opensca-cli" | tr '[:upper:]' '[:lower:]'
           } >> "$GITHUB_ENV"
