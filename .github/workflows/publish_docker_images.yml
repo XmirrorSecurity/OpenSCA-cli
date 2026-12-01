@@ -7,24 +7,30 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to build"
+        description: "Git tag to build, for example v3.0.12"
         required: true
-      log_level:
-        description: "Log level"
-        required: false
-        default: "info"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   image-matrix:
     name: Publish Images
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     strategy:
         matrix:
           include:
-            # Baseimage
+            # Base image. docker/Dockerfile is the only image file.
             - base: scratch
               tag: latest
-            # Maven: only support lts versions
+            # Maven: Eclipse Temurin LTS releases that are still supported.
             - base: maven:latest
               tag: maven
             - base: maven:3-eclipse-temurin-8
@@ -35,7 +41,9 @@ jobs:
               tag: maven3-jdk17
             - base: maven:3-eclipse-temurin-21
               tag: maven3-jdk21
-            # Gradle: only support lts versions
+            - base: maven:3-eclipse-temurin-25
+              tag: maven3-jdk25
+            # Gradle: JDK LTS releases that are still supported.
             - base: gradle:latest
               tag: gradle
             - base: gradle:jdk8
@@ -46,73 +54,49 @@ jobs:
               tag: gradle-jdk17
             - base: gradle:jdk21
               tag: gradle-jdk21
-            # Npm: only support lts versions
+            - base: gradle:jdk25
+              tag: gradle-jdk25
+            # Node.js LTS releases.
             - base: node:latest
               tag: node
-            - base: node:14
-              tag: node14
-            - base: node:16
-              tag: node16
-            - base: node:18
-              tag: node18
-            - base: node:20
-              tag: node20
-            # php
+            - base: node:22
+              tag: node22
+            - base: node:24
+              tag: node24
+            - base: node:26
+              tag: node26
+            # PHP
             - base: composer:latest
               tag: php
-            # Ruby
+            # Ruby releases that are still supported.
             - base: ruby:latest
               tag: ruby
+            - base: ruby:4.0
+              tag: ruby4.0
+            - base: ruby:3.4
+              tag: ruby3.4
             - base: ruby:3.3
               tag: ruby3.3
-            - base: ruby:3.2
-              tag: ruby3.2
-            - base: ruby:3.1
-              tag: ruby3.1
-            - base: ruby:3.0
-              tag: ruby3.0
-            - base: ruby:2.7
-              tag: ruby2.7
-            # Go
+            # Go releases that are still supported.
             - base: golang:latest
               tag: go
-            - base: golang:1.12
-              tag: go1.12
-            - base: golang:1.13
-              tag: go1.13
-            - base: golang:1.14
-              tag: go1.14
-            - base: golang:1.15
-              tag: go1.15
-            - base: golang:1.16
-              tag: go1.16
-            - base: golang:1.17
-              tag: go1.17
-            - base: golang:1.18
-              tag: go1.18
-            - base: golang:1.19
-              tag: go1.19
-            - base: golang:1.20
-              tag: go1.20
-            - base: golang:1.21
-              tag: go1.21
-            - base: golang:1.22
-              tag: go1.22
-            # Python: only support lts versions
+            - base: golang:1.27
+              tag: go1.27
+            - base: golang:1.26
+              tag: go1.26
+            # Python releases that are still supported.
             - base: python:latest
               tag: python
+            - base: python:3.15
+              tag: python3.15
+            - base: python:3.14
+              tag: python3.14
+            - base: python:3.13
+              tag: python3.13
             - base: python:3.12
               tag: python3.12
             - base: python:3.11
               tag: python3.11
-            - base: python:3.10
-              tag: python3.10
-            - base: python:3.9
-              tag: python3.9
-            - base: python:3.8
-              tag: python3.8
-            - base: python:2.7
-              tag: python2.7
             # Rust
             - base: rust:latest
               tag: rust
@@ -121,34 +105,43 @@ jobs:
               tag: erlang
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Login to DockerHub
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Make Image Tags
+        env:
+          RELEASE_VERSION: ${{ inputs.tag || github.ref_name }}
         run: |
-          echo VERSION=$(echo ${GITHUB_REF} | rev | cut -d'/' -f 1 | rev ) >> ${GITHUB_ENV}
-          echo docker_hub_tag=${{ secrets.DOCKERHUB_USERNAME }}/opensca-cli >> ${GITHUB_ENV}
-          echo github_package_tag=ghcr.io/${{ github.repository_owner }}/opensca-cli | tr '[:upper:]' '[:lower:]' >> ${GITHUB_ENV}
+          {
+            echo "VERSION=${RELEASE_VERSION}"
+            echo "docker_hub_tag=${{ secrets.DOCKERHUB_USERNAME }}/opensca-cli"
+            echo "github_package_tag=ghcr.io/${{ github.repository_owner }}/opensca-cli" | tr '[:upper:]' '[:lower:]'
+          } >> "$GITHUB_ENV"
       - name: Build and push
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          # Keep the index to amd64 and arm64. Provenance adds an
+          # unknown/unknown manifest that breaks some multi-arch pulls.
+          provenance: false
           build-args: |
             VERSION=${{ env.VERSION }}
             TAG=${{ matrix.tag }}

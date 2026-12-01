@@ -7,32 +7,43 @@ on:
   workflow_dispatch:
     inputs:
         tag:
-            description: 'Tag to build'
+            description: 'Git tag to build, for example v3.0.12'
             required: true
-        log_level:
-            description: 'Log level'
-            required: false
-            default: 'info'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   createRelease:
     name: Create Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
       - name: Build Changelog
         id: changelog
-        uses: mikepenz/release-changelog-builder-action@v3
+        uses: mikepenz/release-changelog-builder-action@b0db9d18b53447ef9f940a46c8f31653c4d9f621 # v6.5.0
+        with:
+          toTag: ${{ inputs.tag || github.ref_name }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           body: ${{ steps.changelog.outputs.changelog }}
 
   releases-matrix:
     name: Release Binary
     runs-on: ubuntu-latest
     needs: [createRelease]
+    permissions:
+      contents: write
     strategy:
       matrix:
         goos: [linux, windows, darwin]
@@ -51,17 +62,23 @@ jobs:
           #   goos: darwin
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - name: Set env
-        run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
+        env:
+          RELEASE_VERSION: ${{ inputs.tag || github.ref_name }}
+        run: echo "RELEASE_VERSION=${RELEASE_VERSION}" >> "$GITHUB_ENV"
       - name: Create VERSION file
-        run: echo ${{ env.RELEASE_VERSION }} > VERSION
+        run: echo "${{ env.RELEASE_VERSION }}" > VERSION
       - name: Build And Release
-        uses: wangyoucao577/go-release-action@v1
+        uses: wangyoucao577/go-release-action@279495102627de7960cbc33434ab01a12bae144b # v1.55
         env:
           CGO_ENABLED: 0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          release_tag: ${{ inputs.tag || github.ref_name }}
+          goversion: go.mod
           goos: ${{ matrix.goos }}
           goarch: ${{ matrix.goarch }}
           project_path: "./"
