@@ -27,13 +27,13 @@ jobs:
     steps:
       - name: Build Changelog
         id: changelog
-        uses: mikepenz/release-changelog-builder-action@v6
+        uses: mikepenz/release-changelog-builder-action@b0db9d18b53447ef9f940a46c8f31653c4d9f621 # v6.5.0
         with:
           toTag: ${{ inputs.tag || github.ref_name }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Create Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           body: ${{ steps.changelog.outputs.changelog }}
@@ -62,7 +62,7 @@ jobs:
           #   goos: darwin
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.ref_name }}
       - name: Set env
@@ -72,7 +72,7 @@ jobs:
       - name: Create VERSION file
         run: echo "${{ env.RELEASE_VERSION }}" > VERSION
       - name: Build And Release
-        uses: wangyoucao577/go-release-action@v1
+        uses: wangyoucao577/go-release-action@279495102627de7960cbc33434ab01a12bae144b # v1.55
         env:
           CGO_ENABLED: 0
         with:

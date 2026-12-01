@@ -22,9 +22,9 @@ jobs:
       security-events: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run OpenSCA Scan
-        uses: XmirrorSecurity/opensca-scan-action@v1
+        uses: XmirrorSecurity/opensca-scan-action@29a1a4031a06cc0b6e42877ecf43292da8e34e7c # v1
         with:
           token: ${{ secrets.OPENSCA_TOKEN }}
           proj: ${{ secrets.OPENSCA_PROJECT_ID }}
