@@ -23,12 +23,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          sparse-checkout: |
-            cmd/
-            opensca/
-            go.mod
-            main.go
       - name: Run OpenSCA Scan
         uses: XmirrorSecurity/opensca-scan-action@v1
         with:
