@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag-name || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   homebrew:
     runs-on: ubuntu-latest
