@@ -63,6 +63,8 @@ var (
 	PythonSetup           = filterFunc(strings.HasSuffix, "setup.py")
 	PythonPipfile         = filterFunc(strings.HasSuffix, "Pipfile")
 	PythonPipfileLock     = filterFunc(strings.HasSuffix, "Pipfile.lock")
+	PythonUvLock          = filterFunc(strings.HasSuffix, "uv.lock")
+	PythonPyproject       = filterFunc(strings.HasSuffix, "pyproject.toml")
 	PythonRequirementsTxt = func(filename string) bool {
 		return filterFunc(strings.HasSuffix, ".txt")(filename) &&
 			filterFunc(strings.Contains, "requirements")(filepath.Base(filename)) && !filterFunc(strings.Contains, "test")(filepath.Base(filename))
