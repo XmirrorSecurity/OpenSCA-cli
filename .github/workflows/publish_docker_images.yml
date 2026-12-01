@@ -139,9 +139,11 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Make Image Tags
         run: |
-          echo VERSION=$(echo ${GITHUB_REF} | rev | cut -d'/' -f 1 | rev ) >> ${GITHUB_ENV}
-          echo docker_hub_tag=${{ secrets.DOCKERHUB_USERNAME }}/opensca-cli >> ${GITHUB_ENV}
-          echo github_package_tag=ghcr.io/${{ github.repository_owner }}/opensca-cli | tr '[:upper:]' '[:lower:]' >> ${GITHUB_ENV}
+          {
+            echo "VERSION=$(echo "${GITHUB_REF}" | rev | cut -d'/' -f 1 | rev)"
+            echo "docker_hub_tag=${{ secrets.DOCKERHUB_USERNAME }}/opensca-cli"
+            echo "github_package_tag=ghcr.io/${{ github.repository_owner }}/opensca-cli" | tr '[:upper:]' '[:lower:]'
+          } >> "$GITHUB_ENV"
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
