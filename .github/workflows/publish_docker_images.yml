@@ -135,6 +135,9 @@ jobs:
           file: ./docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          # Keep the index to amd64 and arm64. Provenance adds an
+          # unknown/unknown manifest that breaks some multi-arch pulls.
+          provenance: false
           build-args: |
             VERSION=${{ env.VERSION }}
             TAG=${{ matrix.tag }}
