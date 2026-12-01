@@ -6,11 +6,16 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: read
 
 jobs:
   opensca_scan:
     name: OpenSCA Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7

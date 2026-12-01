@@ -10,6 +10,9 @@ on:
         description: 'Git tag to publish, for example v3.0.12'
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   homebrew:
     runs-on: ubuntu-latest

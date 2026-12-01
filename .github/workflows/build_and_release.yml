@@ -10,10 +10,16 @@ on:
             description: 'Git tag to build, for example v3.0.12'
             required: true
 
+permissions:
+  contents: read
+
 jobs:
   createRelease:
     name: Create Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
       - name: Build Changelog
         id: changelog
@@ -32,6 +38,8 @@ jobs:
     name: Release Binary
     runs-on: ubuntu-latest
     needs: [createRelease]
+    permissions:
+      contents: write
     strategy:
       matrix:
         goos: [linux, windows, darwin]

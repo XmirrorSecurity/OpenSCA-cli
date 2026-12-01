@@ -10,10 +10,16 @@ on:
         description: "Git tag to build, for example v3.0.12"
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   image-matrix:
     name: Publish Images
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     strategy:
         matrix:
           include:
