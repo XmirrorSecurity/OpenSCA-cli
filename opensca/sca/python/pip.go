@@ -102,24 +102,37 @@ func ParseRequirementTxt(file *model.File) *model.DepGraph {
 		}
 
 		line = strings.TrimSpace(strings.Split(line, ";")[0])
-		if strings.ContainsAny(line, `#$%`) || len(line) == 0 {
+		name, version, ok := parsePep508Requirement(line)
+		if !ok {
 			return
 		}
-
-		// PEP 508 extras 不属于包名，例如 requests[security]==2.25.0
-		line = stripPep508Extras(line)
-
-		if i := strings.IndexAny(line, "=!<>~"); i == -1 {
-			root.AppendChild(&model.DepGraph{Name: strings.TrimSpace(line)})
-		} else {
-			name := strings.TrimSpace(line[:i])
-			version := strings.TrimSpace(strings.TrimPrefix(line[i:], "=="))
-			root.AppendChild(&model.DepGraph{Name: name, Version: version})
-		}
+		root.AppendChild(&model.DepGraph{Name: name, Version: version})
 
 	})
 
 	return root
+}
+
+// parsePep508Requirement splits one requirement into a name and a version.
+// Comments and environment markers must already have been removed.
+// Extras are stripped. The version keeps its operator, except a leading "=="
+// is removed, matching the historical requirements.txt output.
+func parsePep508Requirement(line string) (name, version string, ok bool) {
+	line = strings.TrimSpace(line)
+	if strings.ContainsAny(line, `#$%`) || len(line) == 0 {
+		return "", "", false
+	}
+
+	// PEP 508 extras 不属于包名，例如 requests[security]==2.25.0
+	line = stripPep508Extras(line)
+
+	i := strings.IndexAny(line, "=!<>~")
+	if i == -1 {
+		return strings.TrimSpace(line), "", true
+	}
+	name = strings.TrimSpace(line[:i])
+	version = strings.TrimSpace(strings.TrimPrefix(line[i:], "=="))
+	return name, version, true
 }
 
 // stripPep508Extras 去掉依赖声明中的 PEP 508 extras。

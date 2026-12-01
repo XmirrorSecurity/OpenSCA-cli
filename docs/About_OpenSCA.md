@@ -19,7 +19,7 @@ Based on OpenSCA, we've built up a global community covering industries of telec
 | PHP | Composer | `composer.json`, `composer.lock` |
 | Ruby | gem | `gemfile.lock` |
 | Golang | Go mod | `go.mod`, `go.sum` |
-| Python | Pip | `Pipfile`, `Pipfile.lock`, `setup.py`, `requirements.txt`(pipenv & internet needed), `requirements.in`(pipenv & internet needed) |
+| Python | Pip, uv | `Pipfile`, `Pipfile.lock`, `setup.py`, `requirements.txt`(pipenv & internet needed), `requirements.in`(pipenv & internet needed), `uv.lock`, `pyproject.toml` |
 | Rust | cargo | `Cargo.lock` |
 | Erlang | Rebar | `rebar.lock` |
 

@@ -25,7 +25,7 @@ OpenSCA 是 SCA 技术原理的开源实现。作为[悬镜安全](https://www.x
 | PHP | Composer | `composer.json`, `composer.lock` |
 | Ruby | gem | `gemfile.lock` |
 | Golang | Go mod | `go.mod`, `go.sum` |
-| Python | Pip | `Pipfile`, `Pipfile.lock`, `setup.py`, `requirements.txt`(依赖 pipenv, 需联网), `requirements.in`(依赖 pipenv, 需联网) |
+| Python | Pip, uv | `Pipfile`, `Pipfile.lock`, `setup.py`, `requirements.txt`(依赖 pipenv, 需联网), `requirements.in`(依赖 pipenv, 需联网), `uv.lock`, `pyproject.toml` |
 | Rust | cargo | `Cargo.lock` |
 | Erlang | Rebar | `rebar.lock` |
 
