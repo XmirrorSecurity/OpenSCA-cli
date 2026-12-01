@@ -9,7 +9,7 @@ import (
 	"github.com/xmirrorsecurity/opensca-cli/v3/opensca/model"
 )
 
-// A Pipfile is TOML. Every entry form the format allows has to survive the
+// A Pipfile is TOML. Every entry the format allows has to survive the
 // decode, or the packages it declares are absent from the graph rather than
 // merely unresolved.
 func TestParsePipfile(t *testing.T) {
