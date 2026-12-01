@@ -106,15 +106,42 @@ func ParseRequirementTxt(file *model.File) *model.DepGraph {
 			return
 		}
 
+		// PEP 508 extras 不属于包名，例如 requests[security]==2.25.0
+		line = stripPep508Extras(line)
+
 		if i := strings.IndexAny(line, "=!<>~"); i == -1 {
-			root.AppendChild(&model.DepGraph{Name: line})
+			root.AppendChild(&model.DepGraph{Name: strings.TrimSpace(line)})
 		} else {
-			root.AppendChild(&model.DepGraph{Name: line[:i], Version: strings.TrimPrefix(line[i:], "==")})
+			name := strings.TrimSpace(line[:i])
+			version := strings.TrimSpace(strings.TrimPrefix(line[i:], "=="))
+			root.AppendChild(&model.DepGraph{Name: name, Version: version})
 		}
 
 	})
 
 	return root
+}
+
+// stripPep508Extras 去掉依赖声明中的 PEP 508 extras。
+// 调用前需要先去掉环境标记。requests[security]==2.25.0 会变成 requests==2.25.0。
+// '@' 后面的 URL 中的中括号会保留。
+func stripPep508Extras(line string) string {
+	start := strings.Index(line, "[")
+	if start < 0 {
+		return line
+	}
+	endRel := strings.Index(line[start:], "]")
+	if endRel < 0 {
+		return line
+	}
+	if at := strings.Index(line, "@"); at >= 0 && at < start {
+		return line
+	}
+	if ver := strings.IndexAny(line, "=!<>~"); ver >= 0 && ver < start {
+		return line
+	}
+	end := start + endRel
+	return strings.TrimSpace(line[:start]) + line[end+1:]
 }
 
 func ParseRequirementIn(file *model.File) *model.DepGraph {

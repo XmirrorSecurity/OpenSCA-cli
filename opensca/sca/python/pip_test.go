@@ -80,3 +80,52 @@ python_version = "3.9"
 		t.Error("requests is under [packages] and should not be marked develop")
 	}
 }
+
+func TestParseRequirementTxtStripsExtras(t *testing.T) {
+	content := "" +
+		"# comment only\n" +
+		"\n" +
+		"-r base.txt\n" +
+		"requests==2.25.0\n" +
+		"urllib3>=1.26.16,<2\n" +
+		"requests[security]==2.25.0; python_version >= '3.8'\n" +
+		"package[extra]==1.0\n" +
+		"package[extra1,extra2]>=1.2.0\n" +
+		"SomeProject[PDF]~=1.4\n" +
+		"package[extra]!=2\n" +
+		"Django[argon2]\n" +
+		"requests [socks] == 2.26.0\n" +
+		"localpkg @ https://example.com/pkgs/localpkg-1.0[1].whl\n"
+
+	path := filepath.Join(t.TempDir(), "requirements.txt")
+	if err := os.WriteFile(path, []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	root := ParseRequirementTxt(model.NewFile(path, "requirements.txt"))
+	got := make([][2]string, 0, len(root.Children))
+	for _, child := range root.Children {
+		got = append(got, [2]string{child.Name, child.Version})
+	}
+
+	want := [][2]string{
+		{"requests", "2.25.0"},
+		{"urllib3", ">=1.26.16,<2"},
+		{"requests", "2.25.0"},
+		{"package", "1.0"},
+		{"package", ">=1.2.0"},
+		{"SomeProject", "~=1.4"},
+		{"package", "!=2"},
+		{"Django", ""},
+		{"requests", "2.26.0"},
+		{"localpkg @ https://example.com/pkgs/localpkg-1.0[1].whl", ""},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("deps=%v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("dep[%d]=%q %q, want %q %q", i, got[i][0], got[i][1], want[i][0], want[i][1])
+		}
+	}
+}
