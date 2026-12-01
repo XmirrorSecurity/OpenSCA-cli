@@ -17,10 +17,10 @@ jobs:
     strategy:
         matrix:
           include:
-            # Baseimage
+            # Base image. docker/Dockerfile is the only image file.
             - base: scratch
               tag: latest
-            # Maven: only support lts versions
+            # Maven: Eclipse Temurin LTS releases that are still supported.
             - base: maven:latest
               tag: maven
             - base: maven:3-eclipse-temurin-8
@@ -31,7 +31,9 @@ jobs:
               tag: maven3-jdk17
             - base: maven:3-eclipse-temurin-21
               tag: maven3-jdk21
-            # Gradle: only support lts versions
+            - base: maven:3-eclipse-temurin-25
+              tag: maven3-jdk25
+            # Gradle: JDK LTS releases that are still supported.
             - base: gradle:latest
               tag: gradle
             - base: gradle:jdk8
@@ -42,73 +44,49 @@ jobs:
               tag: gradle-jdk17
             - base: gradle:jdk21
               tag: gradle-jdk21
-            # Npm: only support lts versions
+            - base: gradle:jdk25
+              tag: gradle-jdk25
+            # Node.js LTS releases.
             - base: node:latest
               tag: node
-            - base: node:14
-              tag: node14
-            - base: node:16
-              tag: node16
-            - base: node:18
-              tag: node18
-            - base: node:20
-              tag: node20
-            # php
+            - base: node:22
+              tag: node22
+            - base: node:24
+              tag: node24
+            - base: node:26
+              tag: node26
+            # PHP
             - base: composer:latest
               tag: php
-            # Ruby
+            # Ruby releases that are still supported.
             - base: ruby:latest
               tag: ruby
+            - base: ruby:4.0
+              tag: ruby4.0
+            - base: ruby:3.4
+              tag: ruby3.4
             - base: ruby:3.3
               tag: ruby3.3
-            - base: ruby:3.2
-              tag: ruby3.2
-            - base: ruby:3.1
-              tag: ruby3.1
-            - base: ruby:3.0
-              tag: ruby3.0
-            - base: ruby:2.7
-              tag: ruby2.7
-            # Go
+            # Go releases that are still supported.
             - base: golang:latest
               tag: go
-            - base: golang:1.12
-              tag: go1.12
-            - base: golang:1.13
-              tag: go1.13
-            - base: golang:1.14
-              tag: go1.14
-            - base: golang:1.15
-              tag: go1.15
-            - base: golang:1.16
-              tag: go1.16
-            - base: golang:1.17
-              tag: go1.17
-            - base: golang:1.18
-              tag: go1.18
-            - base: golang:1.19
-              tag: go1.19
-            - base: golang:1.20
-              tag: go1.20
-            - base: golang:1.21
-              tag: go1.21
-            - base: golang:1.22
-              tag: go1.22
-            # Python: only support lts versions
+            - base: golang:1.27
+              tag: go1.27
+            - base: golang:1.26
+              tag: go1.26
+            # Python releases that are still supported.
             - base: python:latest
               tag: python
+            - base: python:3.15
+              tag: python3.15
+            - base: python:3.14
+              tag: python3.14
+            - base: python:3.13
+              tag: python3.13
             - base: python:3.12
               tag: python3.12
             - base: python:3.11
               tag: python3.11
-            - base: python:3.10
-              tag: python3.10
-            - base: python:3.9
-              tag: python3.9
-            - base: python:3.8
-              tag: python3.8
-            - base: python:2.7
-              tag: python2.7
             # Rust
             - base: rust:latest
               tag: rust
