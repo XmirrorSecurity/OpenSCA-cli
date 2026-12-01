@@ -23,6 +23,8 @@ func ParseGemfileLock(file *model.File) *model.DepGraph {
 		}
 		name = line[:i]
 		version = strings.Trim(line[i+1:], "()")
+		// Bundler 把平台写在版本后，以第一个 '-' 分隔，例如 1.13.1-x86_64-linux
+		version, _, _ = strings.Cut(version, "-")
 		return
 	}
 
